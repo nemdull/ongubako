@@ -1,0 +1,17 @@
+{
+  "name": "音具箱｜ミュージシャンの道具箱",
+  "short_name": "音具箱",
+  "description": "ペダル 1 台が道具 1 つ。電波がなくても使える、ミュージシャンの道具箱",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070707",
+  "theme_color": "#1D1D1D",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

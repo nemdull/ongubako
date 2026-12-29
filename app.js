@@ -498,8 +498,11 @@ function copyText(text, okMsg) {
   const fail = () => openSheet(`<h2><small>コピー用</small>下の文字を選んでコピー</h2><p>自動ではコピーできませんでした。</p><textarea class="copybox" id="copybox" rows="8" readonly>${esc(text)}</textarea><div class="sh-row"><button class="sh-btn main" type="button" data-close>閉じる</button></div>`);
   try { navigator.clipboard.writeText(text).then(() => toast(okMsg), fail); } catch (e) { fail(); }
 }
-const BOARD_HOW = ['ペダルを押すと、その 1 台に寄ります。左上の「ボード」で戻ります。手前の列は、よく踏む 4 台です。', 'メトロノーム・基準音・ステージタイマーは、ボードに戻っても動き続けます。動いている間は、小さいペダルのランプが点きます。', '右上は「ボードのテンポ」。メトロノーム・テンポ計測・ディレイ計算で同じ数字を使います。押すとテンポ計測が開きます。', 'ツマミは、上下になぞると回ります。まわりの文字や、下の数字を押しても変えられます。', '入れた内容は、この端末の中にだけ残ります。どこにも送りません。'];
-function openBoardManual() { openSheet(`<h2><small>説明書</small>ボードの使い方</h2><ol>${BOARD_HOW.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><div class="sh-row"><button class="sh-btn main" type="button" data-close>閉じる</button></div>`, 'manual'); }
+const BOARD_HOW = ['ペダルを押すと、その 1 台に寄ります。左上の「ボード」で戻ります。手前の列は、よく踏む 4 台です。', 'メトロノーム・基準音・ステージタイマーは、ボードに戻っても動き続けます。動いている間は、小さいペダルのランプが点きます。', '右上は「ボードのテンポ」。メトロノーム・テンポ計測・ディレイ計算で同じ数字を使います。押すとテンポ計測が開きます。', 'ツマミは、上下になぞると回ります。まわりの文字や、下の数字を押しても変えられます。', '入れた内容は、この端末の中にだけ残ります。どこにも送りません。', 'ホーム画面に追加すると、電波がない所でもアプリのように開けます。iPhone は共有ボタン、Android はメニューの「ホーム画面に追加」から。'];
+/* 電波なしで開く準備（sw.js）。画面・書体を端末にしまい終わると、controller が入る */
+const offlineReady = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+try { if (navigator.serviceWorker && window.isSecureContext) navigator.serviceWorker.register(ROOT + 'sw.js').catch(() => {}); } catch (e) { /* 電波があれば、そのまま使える */ }
+function openBoardManual() { openSheet(`<h2><small>説明書</small>ボードの使い方</h2><ol>${BOARD_HOW.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p id="off-state"><span class="chip">${offlineReady() ? 'いま、電波がなくても開けます' : 'いまは、電波が要ります'}</span></p><div class="sh-row"><button class="sh-btn main" type="button" data-close>閉じる</button></div>`, 'manual'); }
 function openManual(a) { openSheet(`<h2><small>説明書　${esc(a.model)}</small>${esc(a.name)}</h2><ol>${a.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><div class="sh-row"><button class="sh-btn main" type="button" data-close>閉じる</button></div>`, 'manual'); }
 
 /* ---------- 画面の切り替え（ペダルに寄る・ボードに戻る） ---------- */

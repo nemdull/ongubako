@@ -2,7 +2,7 @@
 import {existsSync, readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {APPS, BOARD, CAT, ROOT, byId} from '../tools/apps.mjs';
-import {SITE, files} from '../tools/build.mjs';
+import {CORE, SITE, files} from '../tools/build.mjs';
 import {PAGES} from '../tools/pages.mjs';
 let ng = 0;
 const ok = (name, cond) => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}`); };
@@ -19,9 +19,8 @@ ok('全部の道具に画面と説明書がある', APPS.every((a) => js.include
 const meta = (h, k) => (h.match(new RegExp(`<meta (?:property|name)="${k}" content="([^"]*)"`)) || [])[1] || '';
 ok('共有用の題・説明・絵がある', ['og:title', 'og:description', 'og:image', 'og:url'].every((k) => meta(html, k)) && meta(html, 'twitter:card') === 'summary_large_image');
 ok('共有用の絵が 1200x630', meta(html, 'og:image') === SITE + 'og.png' && pngSize('og.png') === '1200x630');
-const hosts = new Set([...html.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)/g)].map((m) => m[1]));
-const ALLOWED = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://nemdull.github.io'];
-ok('知らない通信先がない', [...hosts].every((h) => ALLOWED.includes(h)));
+const hosts = [html, read('app.css'), read('fonts.css'), read('sw.js')].flatMap((s) => [...s.matchAll(/(?:src|href)="(https?:\/\/[^/"]+)|url\(["']?(https?:[^)]+)|(fetch|import)\(["'`]https?:/g)].map((m) => m[1] || m[0]));
+ok('よその通信先がない', hosts.every((h) => h === 'https://nemdull.github.io') && !/https?:/.test((html.match(/Security-Policy" content="([^"]*)/) || [])[1]));
 const csp = (html.match(/Content-Security-Policy" content="([^"]*)"/) || [])[1] || '';
 ok('CSP：はじめは全部禁止、送信もなし', csp.startsWith("default-src 'none'") && /connect-src 'none'/.test(csp) && /form-action 'none'/.test(csp) && /script-src 'self';/.test(csp) && !/\*|unsafe-eval/.test(csp));
 
@@ -31,5 +30,15 @@ const heads = APPS.map((a) => all[`${a.id}/index.html`]);
 ok('ページごとに、題と説明がちがう', new Set(heads.map((h) => meta(h, 'og:title'))).size === APPS.length && new Set(heads.map((h) => meta(h, 'description'))).size === APPS.length);
 ok('題は 45 字、説明は 110 字まで', APPS.every((a) => [...PAGES[a.id].title].length <= 41 && [...PAGES[a.id].desc].length <= 110));
 ok('ページごとに 1200x630 の絵がある', APPS.every((a, i) => meta(heads[i], 'og:image') === `${SITE}og/${a.id}.png` && pngSize(`og/${a.id}.png`) === '1200x630'));
+const fcss = read('fonts.css'), face = (k) => fcss.split('\n').filter((l) => l.includes(`fonts/${k}-`));
+ok('書体のファイルが全部ある', [...fcss.matchAll(/url\(([^)]+)\)/g)].every((m) => existsSync(ROOT + m[1])));
+/* 画面の文字が「はじめに読む分」から漏れていないか。漏れると、電波がないときにその字だけ別の書体になる */
+const inRange = (line, u) => line.match(/unicode-range:([^}]*)/)[1].split(',').some((r) => { const [a, b] = r.slice(2).split('-').map((x) => parseInt(x, 16)); return u >= a && u <= (b || a); });
+const late = [...new Set([...js, ...html, ...heads.join('')])].filter((c) => /[\u3400-\u9fff]/.test(c) && !inRange(face('zen500').at(-1), c.codePointAt(0)));
+ok(`画面の漢字が全部、はじめに読む書体に入っている（ちがうときは node tools/fonts.mjs）${late.join('')}`, !late.length);
+const man = JSON.parse(read('manifest.webmanifest'));
+ok('ホーム画面用の絵がある', man.icons.every((i) => pngSize(i.src) === i.sizes) && pngSize('icon-180.png') === '180x180');
+const kept = JSON.parse(read('sw.js').match(/const FILES = (\[.*?\]);/)[1]);
+ok('電波なし用に、全部のページと部品をしまう', kept.length === APPS.length + 1 + CORE.length && CORE.every((f) => kept.includes(f) && existsSync(ROOT + f)) && APPS.every((a) => kept.includes(a.id + '/')));
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);
