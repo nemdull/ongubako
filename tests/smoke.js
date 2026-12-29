@@ -1,4 +1,4 @@
-/* ブラウザで開くだけの煙テスト。全部のペダルを開き、ツマミとスイッチを全部さわって、エラーが出ないことを確かめる。
+/* ブラウザで開くだけの煙テスト。全部のペダルと、道具ごとのページを開き、ツマミとスイッチを全部さわって、エラーが出ないことを確かめる。
    保存した内容（localStorage）は、終わったら元に戻す */
 (async () => {
   'use strict';
@@ -59,6 +59,32 @@
       });
     }
     await test('ボードに戻って、全部止まる', async () => { O.Metro.stop(); O.Drone.stop(); O.Timer.pause(); O.goHome(); await wait(900); must($('#stage').hidden, '戻っていません'); must($('#alloff').hidden, 'まだ動いています'); });
+    /* 番地：前の形（#setlist）のリンク、行き来、道具ごとのページ */
+    await test('前の形のリンク（#setlist）も開く', async () => {
+      const v = await open('../index.html?old#setlist'); await wait(50);
+      must(v.__ongubako.idHere() === 'setlist' && !v.location.hash && v.document.getElementById('pname').textContent === 'セットリスト', '開いていません');
+    });
+    await test('番地が変わり、「戻る」で戻る', async () => {
+      const v = await open('../setlist/index.html'), q = (s) => v.document.querySelector(s), title = v.document.title; await wait(50);
+      must(!q('#leaf').hidden && title.startsWith('セットリスト'), '説明の紙がありません');
+      v.__ongubako.go('norma'); await wait(50);
+      must(v.location.pathname.endsWith('/norma/') && q('#leaf').hidden && v.document.title.startsWith('ノルマ精算'), '番地が変わりません');
+      v.history.back(); await wait(300);
+      must(q('#pname').textContent === 'セットリスト' && !q('#leaf').hidden && v.document.title === title, '戻りません');
+      q('#leaf [data-go="home"]').click(); await wait(900);
+      must(q('#stage').hidden && v.__ongubako.idHere() === '', 'ボードに戻りません');
+    });
+    for (const a of Object.values(O.byId)) {
+      await test(`${a.name}のページ`, async () => {
+        const v = await open(`../${a.id}/index.html`), q = (s) => v.document.querySelector(s); await wait(60);
+        must(q('#pname').textContent === a.name && !q('#stage').hidden && q('#pbody').childElementCount > 0, 'ペダルが開いていません');
+        must(q('#leaf h1').textContent && q('#leaf').querySelectorAll('ol li').length === a.how.length, '説明の紙がありません');
+        must(q('.pb').href.endsWith('/'), 'ボードのリンクがありません');
+        must(v.document.documentElement.scrollWidth <= frame.clientWidth, '横にはみ出しています');
+        const over = Math.round(q('#pedal').getBoundingClientRect().bottom - frame.clientHeight);
+        must(over <= 0, `ペダルが下に ${over}px はみ出しています`);
+      });
+    }
   } catch (e) { say('テストの途中で止まりました', (e && e.message) || String(e)); }
   restore();
   result.textContent = ng ? `NG ${ng} 件／OK ${ok} 件` : `全部 OK（${ok} 件）`;
