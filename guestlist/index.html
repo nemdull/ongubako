@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="ライブのチケットの取り置きを、名前と枚数でメモ。合計の枚数と当日もらう金額が出て、受付に渡す一覧もコピーできます。登録なし・無料。">
+<title>取り置きメモ｜ライブのチケットの枚数と金額｜音具箱</title>
+<link rel="icon" href="../icon-180.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="canonical" href="https://nemdull.github.io/ongubako/guestlist/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="音具箱">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://nemdull.github.io/ongubako/guestlist/">
+<meta property="og:title" content="取り置きメモ｜ライブのチケットの枚数と金額｜音具箱">
+<meta property="og:description" content="ライブのチケットの取り置きを、名前と枚数でメモ。合計の枚数と当日もらう金額が出て、受付に渡す一覧もコピーできます。登録なし・無料。">
+<meta property="og:image" content="https://nemdull.github.io/ongubako/og/guestlist.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="取り置きメモのペダルの絵">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="board velcro" id="board">
+    <header class="plate">
+      <p class="badge">音具箱<small>β</small></p>
+      <button class="clock" id="clock" type="button"><span>ボードの<br>テンポ</span><span class="clock-win"><i class="beat" id="clock-beat"></i><span class="seg" id="clock-seg"></span></span></button>
+    </header>
+    <div class="tools">
+      <button class="tape alloff" id="alloff" type="button" hidden>■ ぜんぶ止める</button>
+      <button class="mantag" id="board-man" type="button">ボードの説明書</button>
+    </div>
+    <div id="rails"></div>
+    
+  </div>
+  <div class="front" id="front" aria-label="手前の列。よく踏むペダル"></div>
+
+  <div class="stage" id="stage">
+    <div class="backdrop velcro" id="backdrop"></div>
+    <div class="scroller" id="scroller">
+    <div class="bar" id="bar">
+      <button class="tape backtape" id="back" type="button" aria-label="ボードにもどる">‹ ボード</button>
+      <span class="toast" id="toast" role="status" aria-live="polite"></span>
+      <button class="mantag" id="man" type="button">説明書</button>
+    </div>
+    <div class="pedal" id="pedal" style="--c:#5E6B1E;--i:#FFF6E0">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <i class="jack l"></i><i class="jack r"></i>
+      <div class="p-in" id="pin">
+        <div class="p-head"><span class="model" id="pmodel"></span><i class="lamp" id="plamp"></i><span class="series">音具箱</span></div>
+        <div class="p-body" id="pbody"></div>
+        <div class="p-name" id="pname"></div>
+        <div class="p-foot" id="pfoot"></div>
+      </div>
+    </div>
+    <article class="leaf" id="leaf" data-id="guestlist">
+      <h1>取り置きメモ<small>ライブのチケットの枚数と金額</small></h1>
+      <p>チケットの取り置きを頼まれたときに、名前と枚数を書いておく道具です。受付に渡す一覧は、そのままコピーできます。名前は端末の中にだけ残ります。</p>
+      <h2>使い方</h2>
+      <ol><li>取り置きを頼まれた人の名前と枚数を書きます。</li><li>合計の枚数と、当日もらう金額が出ます。</li><li>「コピー」で、受付に渡せる一覧の文になります。</li><li>名前は、この端末の中にだけ残ります。</li></ol>
+      <h2>いっしょに使う道具</h2>
+      <ul><li><a href="../stageplot/" data-go="stageplot">セット図</a></li><li><a href="../flyer/" data-go="flyer">告知画像</a></li><li><a href="../prompter/" data-go="prompter">カンペ</a></li><li><a href="../split/" data-go="split">スタジオ割り勘</a></li><li><a href="../setlist/" data-go="setlist">セットリスト</a></li><li><a href="../timetable/" data-go="timetable">タイムテーブル</a></li></ul>
+      <p><a href="../" data-go="home">ボードを見る（全 34 台）</a></p>
+      <p class="small">登録なし・無料・広告なし。入れた内容は、この端末の中にだけ残ります。</p>
+    </article>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+</div>
+
+<script src="../app.js"></script>
+</body>
+</html>
