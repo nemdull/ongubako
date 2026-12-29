@@ -1,5 +1,6 @@
-// 道具ごとのページ（<id>/index.html）と sitemap.xml を、index.html と app.js の一覧から作る
+// 道具ごとのページ（<id>/index.html）と sitemap.xml・sw.js を、index.html と app.js の一覧から作る
 //   node tools/build.mjs    index.html・app.js の説明書・tools/pages.mjs を直したら、必ず動かす
+import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {APPS, BOARD, CAT, ROOT, byId, esc, ink} from './apps.mjs';
 import {PAGES} from './pages.mjs';
@@ -48,10 +49,19 @@ export function renderPage(home, a) {
   return h;
 }
 export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...APPS.map((a) => a.id + '/')].map((u) => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+/* 電波なしで開くための sw.js。しまうファイルの中身から版の番号を作るので、どれかが変わると端末の側も入れ替わる */
+const hash = (list) => { const h = createHash('sha256'); list.forEach((b) => h.update(b)); return h.digest('hex').slice(0, 12); };
+export const CORE = ['app.css', 'app.js', 'fonts.css', 'manifest.webmanifest', 'icon-180.png', ...['dela', 'dot', 'yusei', 'zen500', 'zen700', 'zen900'].map((k) => `fonts/${k}-00.woff2`)];
+function worker(pages) {
+  const body = readFileSync(ROOT + 'tools/sw.template.js', 'utf8'), core = CORE.map((f) => readFileSync(ROOT + f));
+  const list = [...Object.keys(pages).filter((f) => f.endsWith('.html')).map((f) => f.replace('index.html', '')), ...CORE];
+  return body.replace('__VERSION__', hash([body, ...Object.values(pages), ...core])).replace('__FONTS__', hash([readFileSync(ROOT + 'fonts.css')])).replace('__FILES__', () => JSON.stringify(list));
+}
 /* 書き出すファイルの全部。tests/check.mjs が、いまのファイルと同じかを見る */
 export function files() {
   const home = renderHome(readFileSync(ROOT + 'index.html', 'utf8'));
-  return {'index.html': home, 'sitemap.xml': sitemap(), ...Object.fromEntries(APPS.map((a) => [`${a.id}/index.html`, renderPage(home, a)]))};
+  const pages = {'index.html': home, ...Object.fromEntries(APPS.map((a) => [`${a.id}/index.html`, renderPage(home, a)]))};
+  return {...pages, 'sitemap.xml': sitemap(), 'sw.js': worker(pages)};
 }
 if (process.argv[1] && process.argv[1].endsWith('build.mjs')) {
   const all = files();

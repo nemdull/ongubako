@@ -77,7 +77,7 @@ if (process.argv[1] && process.argv[1].endsWith('og.mjs')) {
   const out = process.argv[2]; if (!out) throw new Error('出力先のフォルダを付けてください');
   mkdirSync(out, {recursive: true});
   writeFileSync(`${out}/og.svg`, boardArt());
-  writeFileSync(`${out}/icon-180.svg`, iconArt(180, 9)); 
+  for (const [name, px, pad] of [['icon-180', 180, 9], ['icon-192', 192, 9], ['icon-512', 512, 9], ['icon-mask', 512, 19]]) writeFileSync(`${out}/${name}.svg`, iconArt(px, pad));
   let PAGES = null;
   try { ({PAGES} = await import('./pages.mjs')); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
   if (PAGES) { mkdirSync(`${out}/og`, {recursive: true}); for (const a of APPS) writeFileSync(`${out}/og/${a.id}.svg`, pedalArt(a, PAGES[a.id].tape)); }
