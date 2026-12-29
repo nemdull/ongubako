@@ -85,6 +85,33 @@
         must(over <= 0, `ペダルが下に ${over}px はみ出しています`);
       });
     }
+    /* 電波なし：しまい終わるのを待って開き直し、画面も書体も、全部しまった分から出ていることを確かめる */
+    let kept = [];
+    await test('電波なしで開く準備ができ、全部しまった分から出る', async () => {
+      const v = await open('../index.html'), reg = await Promise.race([v.navigator.serviceWorker.ready, wait(30000)]);
+      must(reg && reg.active, '準備が終わりません');
+      for (let i = 0; i < 50 && !navigator.serviceWorker.controller; i++) await wait(100);
+      must(navigator.serviceWorker.controller, 'このページに効いていません');
+      const names = (await caches.keys()).filter((k) => /^ongubako-[0-9a-f]{12}$/.test(k)); must(names.length === 1, `しまった版が ${names.length} つあります`);
+      const c = await caches.open(names[0]), reqs = await c.keys(); kept = reqs.map((r) => r.url);
+      must(kept.length >= Object.keys(O.byId).length + 12, '足りないファイルがあります');
+      /* しまった分に印を付けて、その印つきが返ってくるかを見る。通信していれば、印は付いていない */
+      for (const r of reqs) {
+        const was = await c.match(r), type = was.headers.get('content-type'), body = await was.clone().arrayBuffer();
+        await c.put(r, new Response(body, {headers: {'content-type': type, 'x-kept': '1'}}));
+        const got = await fetch(r.url); await c.put(r, was);
+        must(got.headers.get('x-kept') === '1', `しまった分から出ていません: ${r.url.split('/').slice(-2).join('/')}`);
+      }
+    });
+    for (const path of ['', 'setlist/', 'timetable/?from=share']) {
+      await test(`しまった分だけで開く：/${path}`, async () => {
+        const v = await open('../' + path); await v.document.fonts.ready; await wait(200);
+        must(v.navigator.serviceWorker.controller && v.__ongubako && v.document.querySelectorAll('.pb').length, '開いていません');
+        const p = v.performance, urls = [...p.getEntriesByType('navigation'), ...p.getEntriesByType('resource')].map((x) => x.name.split(/[?#]/)[0]);
+        const out = urls.filter((u) => !kept.includes(u)); must(urls.length > 5 && !out.length, `ほかの所から読んでいます: ${out.join('、')}`);
+        must([...v.document.fonts].filter((f) => f.status === 'loaded').length >= 3, '書体が読めていません');
+      });
+    }
   } catch (e) { say('テストの途中で止まりました', (e && e.message) || String(e)); }
   restore();
   result.textContent = ng ? `NG ${ng} 件／OK ${ok} 件` : `全部 OK（${ok} 件）`;
