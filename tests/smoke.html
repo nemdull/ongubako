@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; connect-src 'self'">
+<title>音具箱の自動テスト</title>
+<style>
+body{margin:0;padding:16px;background:#1D1D1D;color:#FFF6E0;font:14px/1.6 ui-monospace,monospace;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+iframe{width:390px;height:844px;border:0;background:#000}
+h1{font-size:16px;margin:0}
+ol{margin:8px 0;padding-left:2.4em}
+.ng{color:#FF8A80}
+</style>
+</head>
+<body>
+<iframe id="app" title="テストする画面"></iframe>
+<main><h1 id="result" role="status">テスト中…</h1><ol id="log"></ol></main>
+<script src="smoke.js"></script>
+</body>
+</html>

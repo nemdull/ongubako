@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="手元の音源の LUFS とピークを、アップロードせずに端末の中だけで測定。配信の目標まであと何 dB かが出ます。登録なし・無料。">
+<title>ラウドネス測定｜曲の LUFS とピークを端末の中で測る｜音具箱</title>
+<link rel="icon" href="../icon-180.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="canonical" href="https://nemdull.github.io/ongubako/lufs/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="音具箱">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://nemdull.github.io/ongubako/lufs/">
+<meta property="og:title" content="ラウドネス測定｜曲の LUFS とピークを端末の中で測る｜音具箱">
+<meta property="og:description" content="手元の音源の LUFS とピークを、アップロードせずに端末の中だけで測定。配信の目標まであと何 dB かが出ます。登録なし・無料。">
+<meta property="og:image" content="https://nemdull.github.io/ongubako/og/lufs.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ラウドネス測定のペダルの絵">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="board velcro" id="board">
+    <header class="plate">
+      <p class="badge">音具箱<small>β</small></p>
+      <button class="clock" id="clock" type="button"><span>ボードの<br>テンポ</span><span class="clock-win"><i class="beat" id="clock-beat"></i><span class="seg" id="clock-seg"></span></span></button>
+    </header>
+    <div class="tools">
+      <button class="tape alloff" id="alloff" type="button" hidden>■ ぜんぶ止める</button>
+      <button class="mantag" id="board-man" type="button">ボードの説明書</button>
+    </div>
+    <div id="rails"></div>
+    
+  </div>
+  <div class="front" id="front" aria-label="手前の列。よく踏むペダル"></div>
+
+  <div class="stage" id="stage">
+    <div class="backdrop velcro" id="backdrop"></div>
+    <div class="scroller" id="scroller">
+    <div class="bar" id="bar">
+      <button class="tape backtape" id="back" type="button" aria-label="ボードにもどる">‹ ボード</button>
+      <span class="toast" id="toast" role="status" aria-live="polite"></span>
+      <button class="mantag" id="man" type="button">説明書</button>
+    </div>
+    <div class="pedal" id="pedal" style="--c:#1F2A44;--i:#FFF6E0">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <i class="jack l"></i><i class="jack r"></i>
+      <div class="p-in" id="pin">
+        <div class="p-head"><span class="model" id="pmodel"></span><i class="lamp" id="plamp"></i><span class="series">音具箱</span></div>
+        <div class="p-body" id="pbody"></div>
+        <div class="p-name" id="pname"></div>
+        <div class="p-foot" id="pfoot"></div>
+      </div>
+    </div>
+    <article class="leaf" id="leaf" data-id="lufs">
+      <h1>ラウドネス測定<small>曲の LUFS とピークを端末の中で測る</small></h1>
+      <p>ミックスした曲の大きさ（LUFS）を測る道具です。音源はどこにも送らず、この端末の中だけで測ります。</p>
+      <h2>使い方</h2>
+      <ol><li>「音源を選ぶ」で、手元の曲を選びます。曲はこの端末の中だけで測ります。</li><li>曲全体の大きさ（LUFS）と、いちばん大きい瞬間（ピーク）が出ます。</li><li>「目標」を決めると、あと何 dB かが出ます。</li><li>配信サービスは、曲の大きさをそろえて再生します。目標の数字は、出す先の案内で確かめてください。</li></ol>
+      <h2>いっしょに使う道具</h2>
+      <ul><li><a href="../delay/" data-go="delay">ディレイ計算</a></li><li><a href="../tension/" data-go="tension">弦テンション</a></li><li><a href="../power/" data-go="power">ボード電源</a></li><li><a href="../cab/" data-go="cab">キャビ計算</a></li><li><a href="../freq/" data-go="freq">周波数と音名</a></li><li><a href="../testtone/" data-go="testtone">テスト音</a></li></ul>
+      <p><a href="../" data-go="home">ボードを見る（全 34 台）</a></p>
+      <p class="small">登録なし・無料・広告なし。入れた内容は、この端末の中にだけ残ります。</p>
+    </article>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+</div>
+
+<script src="../app.js"></script>
+</body>
+</html>

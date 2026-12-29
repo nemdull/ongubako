@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="手元の音源の A から B をくり返し、音の高さを変えずにゆっくりにできる耳コピ用のプレーヤー。曲は端末の中だけで扱います。登録なし・無料。">
+<title>ループ再生｜耳コピ用に曲の一部をくり返す｜音具箱</title>
+<link rel="icon" href="../icon-180.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="canonical" href="https://nemdull.github.io/ongubako/loop/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="音具箱">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://nemdull.github.io/ongubako/loop/">
+<meta property="og:title" content="ループ再生｜耳コピ用に曲の一部をくり返す｜音具箱">
+<meta property="og:description" content="手元の音源の A から B をくり返し、音の高さを変えずにゆっくりにできる耳コピ用のプレーヤー。曲は端末の中だけで扱います。登録なし・無料。">
+<meta property="og:image" content="https://nemdull.github.io/ongubako/og/loop.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ループ再生のペダルの絵">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="board velcro" id="board">
+    <header class="plate">
+      <p class="badge">音具箱<small>β</small></p>
+      <button class="clock" id="clock" type="button"><span>ボードの<br>テンポ</span><span class="clock-win"><i class="beat" id="clock-beat"></i><span class="seg" id="clock-seg"></span></span></button>
+    </header>
+    <div class="tools">
+      <button class="tape alloff" id="alloff" type="button" hidden>■ ぜんぶ止める</button>
+      <button class="mantag" id="board-man" type="button">ボードの説明書</button>
+    </div>
+    <div id="rails"></div>
+    
+  </div>
+  <div class="front" id="front" aria-label="手前の列。よく踏むペダル"></div>
+
+  <div class="stage" id="stage">
+    <div class="backdrop velcro" id="backdrop"></div>
+    <div class="scroller" id="scroller">
+    <div class="bar" id="bar">
+      <button class="tape backtape" id="back" type="button" aria-label="ボードにもどる">‹ ボード</button>
+      <span class="toast" id="toast" role="status" aria-live="polite"></span>
+      <button class="mantag" id="man" type="button">説明書</button>
+    </div>
+    <div class="pedal" id="pedal" style="--c:#7B2440;--i:#FFF6E0">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <i class="jack l"></i><i class="jack r"></i>
+      <div class="p-in" id="pin">
+        <div class="p-head"><span class="model" id="pmodel"></span><i class="lamp" id="plamp"></i><span class="series">音具箱</span></div>
+        <div class="p-body" id="pbody"></div>
+        <div class="p-name" id="pname"></div>
+        <div class="p-foot" id="pfoot"></div>
+      </div>
+    </div>
+    <article class="leaf" id="leaf" data-id="loop">
+      <h1>ループ再生<small>耳コピ用に曲の一部をくり返す</small></h1>
+      <p>耳コピのために、曲の一部だけをくり返し聴く道具です。音の高さはそのままで、ゆっくりにできます。曲はどこにも送りません。</p>
+      <h2>使い方</h2>
+      <ol><li>「音源」で、手元の曲を選びます。曲はこの端末の中だけで扱います。</li><li>くり返したい所の頭で「A」、終わりで「B」。その間をくり返します。</li><li>「速さ」で、音の高さを変えずにゆっくりにできます。</li><li>表示の下の棒を動かすと、好きな場所へ飛べます。</li></ol>
+      <h2>いっしょに使う道具</h2>
+      <ul><li><a href="../metronome/" data-go="metronome">メトロノーム</a></li><li><a href="../tempo/" data-go="tempo">テンポ計測</a></li><li><a href="../tuner/" data-go="tuner">チューナー</a></li><li><a href="../drone/" data-go="drone">基準音</a></li><li><a href="../nomiss/" data-go="nomiss">ノーミス+5</a></li><li><a href="../chordchange/" data-go="chordchange">コードチェンジ</a></li></ul>
+      <p><a href="../" data-go="home">ボードを見る（全 34 台）</a></p>
+      <p class="small">登録なし・無料・広告なし。入れた内容は、この端末の中にだけ残ります。</p>
+    </article>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+</div>
+
+<script src="../app.js"></script>
+</body>
+</html>
